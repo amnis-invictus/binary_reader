@@ -1,0 +1,65 @@
+# Gem build artifacts
+*.gem
+*.rbc
+/.config
+/coverage/
+/InstalledFiles
+/pkg/
+/spec/reports/
+/spec/examples.txt
+/test/tmp/
+/test/version_tmp/
+/tmp/
+
+# Documentation artifacts
+/.yardoc/
+/_yardoc/
+/doc/
+/rdoc/
+
+# Bundler
+/.bundle/
+/vendor/bundle
+/lib/bundler/man/
+
+# RubyGems
+/Gemfile.lock
+
+# Ruby version files
+.ruby-version
+.ruby-gemset
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# RSpec artifacts
+.rspec_status
+
+# Rubocop cache
+.rubocop-*
+
+# SimpleCov coverage
+/coverage/
+
+# Environment variables
+.env
+.env.local
+
+# Logs
+*.log
+
+# Cache files
+.cache/

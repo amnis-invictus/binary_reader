@@ -4,6 +4,8 @@ require 'fileutils'
 require_relative '../../lib/binary_reader'
 
 RSpec.describe BinaryReader::Reader do
+  subject(:reader) { described_class.new(io) }
+
   let(:test_data) do
     # Create test data with various data types
     [
@@ -23,7 +25,6 @@ RSpec.describe BinaryReader::Reader do
   end
 
   let(:io) { StringIO.new(test_data.force_encoding('BINARY')) }
-  let(:reader) { described_class.new(io) }
 
   describe '#initialize' do
     it 'accepts a StringIO object' do
@@ -87,77 +88,92 @@ RSpec.describe BinaryReader::Reader do
   end
 
   describe '#read_sbyte' do
+    let(:test_data) { [-42].pack('c').force_encoding('BINARY') }
+
     it 'reads signed byte correctly' do
-      reader.seek(1)
       expect(reader.read_sbyte).to eq(-42)
     end
   end
 
   describe '#read_uint16' do
+    let(:test_data) { [1234].pack('S<').force_encoding('BINARY') }
+
     it 'reads unsigned 16-bit integer correctly' do
-      reader.seek(2)
       expect(reader.read_uint16).to eq(1234)
     end
   end
 
   describe '#read_int16' do
+    let(:test_data) { [-1234].pack('s<').force_encoding('BINARY') }
+
     it 'reads signed 16-bit integer correctly' do
-      reader.seek(4)
       expect(reader.read_int16).to eq(-1234)
     end
   end
 
   describe '#read_uint32' do
+    let(:test_data) { [123_456].pack('L<').force_encoding('BINARY') }
+
     it 'reads unsigned 32-bit integer correctly' do
-      reader.seek(6)
       expect(reader.read_uint32).to eq(123_456)
     end
   end
 
   describe '#read_int32' do
+    let(:test_data) { [-123_456].pack('l<').force_encoding('BINARY') }
+
     it 'reads signed 32-bit integer correctly' do
-      reader.seek(10)
       expect(reader.read_int32).to eq(-123_456)
     end
   end
 
   describe '#read_uint64' do
+    let(:test_data) { [123_456_789].pack('Q<').force_encoding('BINARY') }
+
     it 'reads unsigned 64-bit integer correctly' do
-      reader.seek(14)
       expect(reader.read_uint64).to eq(123_456_789)
     end
   end
 
   describe '#read_int64' do
+    let(:test_data) { [-123_456_789].pack('q<').force_encoding('BINARY') }
+
     it 'reads signed 64-bit integer correctly' do
-      reader.seek(22)
       expect(reader.read_int64).to eq(-123_456_789)
     end
   end
 
   describe '#read_float' do
+    let(:test_data) { [3.14159].pack('e').force_encoding('BINARY') }
+
     it 'reads 4-byte float correctly' do
-      reader.seek(30)
       expect(reader.read_float).to be_within(0.0001).of(3.14159)
     end
   end
 
   describe '#read_double' do
+    let(:test_data) { [2.718281828].pack('E').force_encoding('BINARY') }
+
     it 'reads 8-byte double correctly' do
-      reader.seek(34)
       expect(reader.read_double).to be_within(0.000001).of(2.718281828)
     end
   end
 
   describe '#read_boolean' do
-    it 'reads true for non-zero byte' do
-      reader.seek(42)
-      expect(reader.read_boolean).to be true
+    describe 'when reading true value' do
+      let(:test_data) { [1].pack('C').force_encoding('BINARY') }
+
+      it 'reads true for non-zero byte' do
+        expect(reader.read_boolean).to be true
+      end
     end
 
-    it 'reads false for zero byte' do
-      reader.seek(43)
-      expect(reader.read_boolean).to be false
+    describe 'when reading false value' do
+      let(:test_data) { [0].pack('C').force_encoding('BINARY') }
+
+      it 'reads false for zero byte' do
+        expect(reader.read_boolean).to be false
+      end
     end
   end
 
@@ -216,29 +232,27 @@ RSpec.describe BinaryReader::Reader do
   end
 
   describe '#read_chars' do
-    let(:string_data) { 'Hello©𝓐'.encode('UTF-8').force_encoding('BINARY') }
-    let(:string_io) { StringIO.new(string_data) }
-    let(:string_reader) { described_class.new(string_io) }
+    let(:test_data) { 'Hello©𝓐'.encode('UTF-8').force_encoding('BINARY') }
 
     it 'reads multiple characters' do
-      expect(string_reader.read_chars(5)).to eq('Hello')
+      expect(reader.read_chars(5)).to eq('Hello')
     end
 
     it 'reads characters with different encodings' do
-      string_reader.seek(5)
-      expect(string_reader.read_chars(2)).to eq('©𝓐')
+      reader.seek(5)
+      expect(reader.read_chars(2)).to eq('©𝓐')
     end
 
     it 'returns empty string for zero count' do
-      expect(string_reader.read_chars(0)).to eq('')
+      expect(reader.read_chars(0)).to eq('')
     end
 
     it 'raises error for negative count' do
-      expect { string_reader.read_chars(-1) }.to raise_error(ArgumentError)
+      expect { reader.read_chars(-1) }.to raise_error(ArgumentError)
     end
 
     it 'uses UTF-8 as default encoding' do
-      expect(string_reader.read_chars(5)).to eq('Hello')
+      expect(reader.read_chars(5)).to eq('Hello')
     end
   end
 

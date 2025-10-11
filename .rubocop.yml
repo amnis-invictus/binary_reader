@@ -42,8 +42,7 @@ RSpec/VerifiedDoubles:
   Enabled: false
 
 RSpec/BeforeAfterAll:
-  Exclude:
-    - 'spec/**/*'
+  Enabled: false
 
 Style/StringLiterals:
   EnforcedStyle: single_quotes

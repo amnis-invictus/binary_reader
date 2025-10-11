@@ -99,7 +99,7 @@ module BinaryReader
     # Read specified number of bytes
     def read_bytes(count)
       raise ArgumentError, 'Count must be non-negative' if count.negative?
-      return '' if count.zero?
+      return String.new(encoding: Encoding::BINARY) if count.zero?
 
       data = @io.read(count)
       if data.nil? || data.length < count
@@ -112,18 +112,21 @@ module BinaryReader
 
     # Read a single character with specified encoding
     def read_char(encoding = 'UTF-8')
-      validate_encoding(encoding)
+      encoding = validate_encoding(encoding)
 
       # Check if we're already at end before trying to read
       raise EndOfStreamError, 'Attempted to read beyond end of stream' if @io.eof?
 
       # Read one byte at a time until we have a valid character
-      bytes = String.new(encoding: 'BINARY')
+      bytes = String.new(encoding: Encoding::BINARY)
       loop do
+        # Prevent infinite loops with malformed data
+        raise InvalidEncodingError, "Invalid character sequence in #{encoding}" if bytes.length >= MAX_CHAR_BYTES
+
         byte = @io.read(1)
         raise EndOfStreamError, 'Attempted to read beyond end of stream' if byte.nil?
 
-        bytes += byte.force_encoding('BINARY')
+        bytes += byte.force_encoding(Encoding::BINARY)
 
         # Try to decode with the specified encoding
         begin
@@ -133,9 +136,6 @@ module BinaryReader
         rescue Encoding::InvalidByteSequenceError, Encoding::UndefinedConversionError
           # Continue reading more bytes
         end
-
-        # Prevent infinite loops with malformed data
-        raise InvalidEncodingError, "Invalid character sequence in #{encoding}" if bytes.length > MAX_CHAR_BYTES
       end
     end
 
@@ -144,7 +144,7 @@ module BinaryReader
       raise ArgumentError, 'Count must be non-negative' if count.negative?
       return String.new(encoding: encoding) if count.zero?
 
-      validate_encoding(encoding)
+      encoding = validate_encoding(encoding)
 
       result = String.new(encoding: encoding)
       count.times do
